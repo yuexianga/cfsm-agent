@@ -30,7 +30,11 @@ var (
 	dnsCache   = map[string]dnsCacheEntry{}
 	lookupIP   = func(ctx context.Context, host string) ([]net.IPAddr, error) {
 		resolver := net.Resolver{}
-		return resolver.LookupIPAddr(ctx, host)
+		ips, err := resolver.LookupIP(ctx, "ip4", host)
+		if err != nil { return nil, err }
+		addrs := make([]net.IPAddr, 0, len(ips))
+		for _, ip := range ips { addrs = append(addrs, net.IPAddr{IP: ip}) }
+		return addrs, nil
 	}
 )
 
@@ -88,15 +92,15 @@ func resolveFirstIP(ctx context.Context, host string) (string, error) {
 		return "", err
 	}
 	for _, addr := range addrs {
-		if addr.IP != nil {
-			ip := addr.IP.String()
+		if v4 := addr.IP.To4(); v4 != nil {
+			ip := v4.String()
 			dnsCacheMu.Lock()
 			dnsCache[key] = dnsCacheEntry{ip: ip, expiresAt: now.Add(dnsCacheTTL)}
 			dnsCacheMu.Unlock()
 			return ip, nil
 		}
 	}
-	return "", errors.New("no address")
+	return "", errors.New("no IPv4 address")
 }
 
 func tcpPing(target string, defaultPort int, timeout time.Duration) (int, error) {

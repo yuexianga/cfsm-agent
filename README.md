@@ -13,13 +13,13 @@
 Linux、OpenWrt、Synology DSM、FreeBSD、macOS 可使用安装脚本自动下载当前系统对应的最新 release：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/huilang-me/cfsm-agent/main/install.sh | sh -s -- install -id=SERVER_ID -secret=SECRET -url=WORKER_URL
+curl -fsSL https://raw.githubusercontent.com/yuexianga/cfsm-agent/main/install.sh | sh -s -- install -id=SERVER_ID -secret=SECRET -url=WORKER_URL
 ```
 
 如果系统没有 `curl`，可使用 `wget`：
 
 ```bash
-wget -O- https://raw.githubusercontent.com/huilang-me/cfsm-agent/main/install.sh | sh -s -- install -id=SERVER_ID -secret=SECRET -url=WORKER_URL
+wget -O- https://raw.githubusercontent.com/yuexianga/cfsm-agent/main/install.sh | sh -s -- install -id=SERVER_ID -secret=SECRET -url=WORKER_URL
 ```
 
 ### 普通用户安装（非 root）
@@ -33,20 +33,20 @@ wget -O- https://raw.githubusercontent.com/huilang-me/cfsm-agent/main/install.sh
 Linux、OpenWrt、Synology DSM、FreeBSD、macOS：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/huilang-me/cfsm-agent/main/install.sh | sh -s -- install -secret=SECRET -url=WORKER_URL
+curl -fsSL https://raw.githubusercontent.com/yuexianga/cfsm-agent/main/install.sh | sh -s -- install -secret=SECRET -url=WORKER_URL
 ```
 
 指定服务器名称（不传则使用本机公网 IPv4，没有 IPv4 时使用 IPv6）：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/huilang-me/cfsm-agent/main/install.sh | sh -s -- install -secret=SECRET -url=WORKER_URL -name=hk-1
+curl -fsSL https://raw.githubusercontent.com/yuexianga/cfsm-agent/main/install.sh | sh -s -- install -secret=SECRET -url=WORKER_URL -name=hk-1
 ```
 
 Windows（管理员 PowerShell）：
 
 ```powershell
 $script = "$env:TEMP\install-cf-probe.ps1"
-Invoke-WebRequest -Uri "https://raw.githubusercontent.com/huilang-me/cfsm-agent/main/install.ps1" -OutFile $script -UseBasicParsing
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/yuexianga/cfsm-agent/main/install.ps1" -OutFile $script -UseBasicParsing
 PowerShell -ExecutionPolicy Bypass -File $script install -secret=SECRET -url=WORKER_URL -name=hk-1
 ```
 
@@ -62,7 +62,7 @@ PowerShell -ExecutionPolicy Bypass -File $script install -secret=SECRET -url=WOR
 # Windows 8 / Server 2012 R2 默认只启用 TLS 1.0，GitHub 要求 TLS 1.2+
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 $script = "$env:TEMP\install-cf-probe.ps1"
-Invoke-WebRequest -Uri "https://raw.githubusercontent.com/huilang-me/cfsm-agent/main/install.ps1" -OutFile $script -UseBasicParsing
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/yuexianga/cfsm-agent/main/install.ps1" -OutFile $script -UseBasicParsing
 PowerShell -ExecutionPolicy Bypass -File $script install -id=SERVER_ID -secret=SECRET -url=WORKER_URL
 ```
 
@@ -73,13 +73,13 @@ Windows 上如果安装时开启 `-auto_update=1`，自动更新会下载并执�
 默认安装最新 release。需要指定版本时：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/huilang-me/cfsm-agent/main/install.sh | sh -s -- install --install-version=v1.0.10 -id=SERVER_ID -secret=SECRET -url=WORKER_URL
+curl -fsSL https://raw.githubusercontent.com/yuexianga/cfsm-agent/main/install.sh | sh -s -- install --install-version=v1.0.10 -id=SERVER_ID -secret=SECRET -url=WORKER_URL
 ```
 
 GitHub 下载较慢时，可以配置代理前缀：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/huilang-me/cfsm-agent/main/install.sh | sh -s -- install --install-ghproxy=https://gh-proxy.example.com -id=SERVER_ID -secret=SECRET -url=WORKER_URL
+curl -fsSL https://raw.githubusercontent.com/yuexianga/cfsm-agent/main/install.sh | sh -s -- install --install-ghproxy=https://gh-proxy.example.com -id=SERVER_ID -secret=SECRET -url=WORKER_URL
 ```
 
 ## 常用安装参数
@@ -115,10 +115,10 @@ curl -fsSL https://raw.githubusercontent.com/huilang-me/cfsm-agent/main/install.
 
 ```bash
 # 默认实例监控 eth0
-curl -fsSL https://raw.githubusercontent.com/huilang-me/cfsm-agent/main/install.sh | sh -s -- install -id=ID1 -secret=SECRET -url=WORKER_URL -interface=eth0
+curl -fsSL https://raw.githubusercontent.com/yuexianga/cfsm-agent/main/install.sh | sh -s -- install -id=ID1 -secret=SECRET -url=WORKER_URL -interface=eth0
 
 # 命名实例监控 eth1，与默认实例并存
-curl -fsSL https://raw.githubusercontent.com/huilang-me/cfsm-agent/main/install.sh | sh -s -- install -instance=eth1 -id=ID2 -secret=SECRET -url=WORKER_URL -interface=eth1
+curl -fsSL https://raw.githubusercontent.com/yuexianga/cfsm-agent/main/install.sh | sh -s -- install -instance=eth1 -id=ID2 -secret=SECRET -url=WORKER_URL -interface=eth1
 ```
 
 命名实例会使用独立的服务名（`cf-probe-NAME`）、配置目录（`~/.cf-probe-NAME` 或 `/etc/config/cf-probe-NAME`）、二进制、pid/日志、启动项和运行锁；安装、重装或卸载一个实例不会影响其他实例。`NAME` 只允许字母、数字、下划线、连字符，1-32 位，且必须以字母或数字开头；名称会统一转为小写（macOS/Windows 文件系统大小写不敏感，避免 `eth1` 与 `ETH1` 映射到同一套路径）。该能力以 Linux 为主要验证目标，macOS/Windows 使用相同的命名后缀机制。
@@ -226,7 +226,7 @@ Get-Content "C:\ProgramData\cf-probe\cf-probe.log" -Wait
 Linux、OpenWrt、Synology DSM、FreeBSD、macOS：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/huilang-me/cfsm-agent/main/install.sh | sh -s -- uninstall
+curl -fsSL https://raw.githubusercontent.com/yuexianga/cfsm-agent/main/install.sh | sh -s -- uninstall
 ```
 
 普通用户执行卸载只清理当前用户的 `~/.cf-probe/`、支持 `systemd --user` 的 Linux 用户服务或 macOS LaunchAgent 自启动项；Synology DSM、OpenWrt、Alpine/OpenRC 以及其他系统级安装请使用 root 权限卸载。root 执行卸载清理系统级安装。macOS root 卸载会同时清理 sudo 调用者对应的用户版安装；旧 root/system 版请先执行 `sudo /usr/local/bin/cf-probe uninstall` 清理，再以普通用户安装。
@@ -234,8 +234,8 @@ curl -fsSL https://raw.githubusercontent.com/huilang-me/cfsm-agent/main/install.
 使用 `-instance=NAME` 安装的实例需要指定实例名卸载；`--all` 会卸载默认实例和当前权限范围内的所有命名实例：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/huilang-me/cfsm-agent/main/install.sh | sh -s -- uninstall -instance=eth1
-curl -fsSL https://raw.githubusercontent.com/huilang-me/cfsm-agent/main/install.sh | sh -s -- uninstall --all
+curl -fsSL https://raw.githubusercontent.com/yuexianga/cfsm-agent/main/install.sh | sh -s -- uninstall -instance=eth1
+curl -fsSL https://raw.githubusercontent.com/yuexianga/cfsm-agent/main/install.sh | sh -s -- uninstall --all
 ```
 
 不带参数卸载只清理默认实例，不会影响命名实例。
@@ -244,7 +244,7 @@ Windows 请使用管理员权限打开 PowerShell：
 
 ```powershell
 $script = "$env:TEMP\install-cf-probe.ps1"
-Invoke-WebRequest -Uri "https://raw.githubusercontent.com/huilang-me/cfsm-agent/main/install.ps1" -OutFile $script -UseBasicParsing
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/yuexianga/cfsm-agent/main/install.ps1" -OutFile $script -UseBasicParsing
 PowerShell -ExecutionPolicy Bypass -File $script uninstall
 ```
 
@@ -582,7 +582,7 @@ docker buildx build --platform linux/amd64,linux/arm64 -t cfsm-agent:local --loa
 需要 Go `1.27.3` 或更新版本。
 
 ```bash
-git clone https://github.com/huilang-me/cfsm-agent.git
+git clone https://github.com/yuexianga/cfsm-agent.git
 cd cfsm-agent
 go build -trimpath -ldflags "-s -w -X main.version=$(git describe --tags --always --dirty)" -o cf-probe ./cmd/cf-probe
 ```

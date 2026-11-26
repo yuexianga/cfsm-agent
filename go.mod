@@ -1,4 +1,4 @@
-module github.com/huilang-me/cfsm-agent
+module github.com/yuexianga/cfsm-agent
 
 go 1.27.3
 

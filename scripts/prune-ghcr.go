@@ -9,8 +9,8 @@
 //
 // 用法：
 //
-//	go run scripts/prune-ghcr.go -repo huilang-me/cfsm-agent           # dry-run，只打印
-//	go run scripts/prune-ghcr.go -repo huilang-me/cfsm-agent -apply    # 真正删除
+//	go run scripts/prune-ghcr.go -repo yuexianga/cfsm-agent           # dry-run，只打印
+//	go run scripts/prune-ghcr.go -repo yuexianga/cfsm-agent -apply    # 真正删除
 //
 // token 依次取环境变量 GH_TOKEN、GITHUB_TOKEN，都没有时执行 `gh auth token`。
 // 私有包需要带 read:packages 权限；公开包用匿名 token 即可。
@@ -70,7 +70,7 @@ func isStatus(err error, code int) bool {
 }
 
 func main() {
-	repo := flag.String("repo", "", "owner/repo，例如 huilang-me/cfsm-agent")
+	repo := flag.String("repo", "", "owner/repo，例如 yuexianga/cfsm-agent")
 	pkgName := flag.String("package", "", "GHCR 包名，默认取 repo 名")
 	apply := flag.Bool("apply", false, "真正执行删除；不加则只打印")
 	flag.Parse()

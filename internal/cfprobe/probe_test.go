@@ -207,3 +207,19 @@ func TestRollingProbeHistoryUsesAvailableSamplesBeforeWindowIsFull(t *testing.T)
 		t.Fatalf("Loss = %d, want 50", got.Loss)
 	}
 }
+
+func TestResolveDomainUsesIPv4WhenIPv6IsFirst(t *testing.T) {
+ resetDNSCacheForTest(t)
+ lookupIP = func(context.Context, string) ([]net.IPAddr, error) {
+  return []net.IPAddr{{IP: net.ParseIP("2001:db8::1")}, {IP: net.ParseIP("192.0.2.20")}}, nil
+ }
+ got, err := resolveFirstIP(context.Background(), "dual.example")
+ if err != nil || got != "192.0.2.20" { t.Fatalf("got %q, %v; want IPv4", got, err) }
+}
+func TestResolveDomainRejectsIPv6Only(t *testing.T) {
+ resetDNSCacheForTest(t)
+ lookupIP = func(context.Context, string) ([]net.IPAddr, error) {
+  return []net.IPAddr{{IP: net.ParseIP("2001:db8::1")}}, nil
+ }
+ if got, err := resolveFirstIP(context.Background(), "v6.example"); err == nil { t.Fatalf("unexpected address %q", got) }
+}
