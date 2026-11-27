@@ -1,0 +1,41 @@
+name: Release Linux ARM
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag
+        required: true
+        default: v1.1.5
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Verify
+        run: go test -race ./...
+      - name: Build ARM binaries
+        env:
+          VERSION: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          export CGO_ENABLED=0 GOOS=linux
+          GOARCH=arm64 go build -trimpath -ldflags="-s -w -X main.version=${VERSION}" -o dist/cf-probe-linux-arm64 ./cmd/cf-probe
+          for arm in 5 6 7; do
+            GOARCH=arm GOARM="$arm" go build -trimpath -ldflags="-s -w -X main.version=${VERSION}" -o "dist/cf-probe-linux-armv${arm}" ./cmd/cf-probe
+          done
+          file dist/cf-probe-*
+          (cd dist && sha256sum cf-probe-* > checksums-linux-arm.txt)
+      - name: Upload release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.tag }}
+        run: gh release upload "$VERSION" dist/*
